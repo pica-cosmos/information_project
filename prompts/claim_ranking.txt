@@ -1,0 +1,21 @@
+Task: Given a proposition and several claims which try to refute the proposition, please select the best claim that can be used to generate a counterargument against the proposition.
+
+Proposition: {proposition}
+
+Claims:
+{claims}
+
+Evaluation Criteria:
+1. Relevance to the proposition - How directly does the claim address the proposition?
+2. Potential for strong argumentation - Can this claim be well-supported with evidence and reasoning?
+3. Clarity and directness - Is the claim clear and easy to understand?
+4. Logical soundness - Is the claim logically consistent and reasonable?
+5. Persuasive potential - How likely is this claim to convince readers?
+
+Please analyze each claim based on these criteria and select the best one.
+
+Analysis:
+[Provide brief analysis of each claim]
+
+Best claim: [State the exact text of the best claim]
+

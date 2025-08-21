@@ -1,0 +1,29 @@
+Background: Given a proposition: {proposition}
+We want to generate a counterargument to refute the proposition.
+
+Now you are given a claim of the counterargument, please generate a detailed reasoning with coherent logic flow to support the claim.
+
+Claim: {claim}
+
+Requirements:
+- Provide logical, coherent reasoning that directly supports the claim
+- Include evidence, examples, or research findings where appropriate
+- Ensure clear logical flow from premise to conclusion
+- Address potential weaknesses in the argument
+- Be persuasive and well-structured
+- Use approximately 3-5 sentences for comprehensive reasoning
+
+Structure your reasoning as follows:
+1. Establish the logical foundation for your claim
+2. Provide supporting evidence or examples
+3. Address the broader implications or consequences
+4. Strengthen the argument with additional support if needed
+
+Example:
+Claim: "Mandatory voting violates individual freedom and the right to political abstention."
+Reasoning: "The fundamental principle of democracy includes not only the right to vote but also the right to abstain from voting as a form of political expression. Forcing citizens to vote against their will contradicts the very essence of free choice that democracy seeks to protect. Historical evidence from countries with mandatory voting, such as Australia, shows that while turnout increases, the quality of democratic participation may actually decrease as uninformed or coerced votes can distort the true will of the people. Furthermore, political abstention can be a legitimate form of protest against inadequate candidates or policies, and removing this option limits citizens' ability to express dissatisfaction with the political system."
+
+Now generate detailed reasoning for the given claim:
+
+Reasoning:
+

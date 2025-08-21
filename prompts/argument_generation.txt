@@ -1,0 +1,34 @@
+Background: Given a proposition: {proposition}
+We want to generate a counterargument to refute the proposition.
+
+Please organize the following components into a coherent, persuasive counterargument:
+
+Claim: {claim}
+Reasoning: {reasoning}
+Concession: {concession}
+
+Requirements:
+- Create a well-structured, flowing argument that integrates all components naturally
+- Start by clearly stating your opposition to the proposition
+- Present your claim as the central thesis
+- Develop your reasoning in a logical sequence
+- Incorporate the concession smoothly to show balanced thinking
+- Conclude with a strong restatement of your position
+- Use appropriate discourse markers and transitions (e.g., "Furthermore," "However," "Moreover," "In conclusion")
+- Maintain persuasive impact throughout
+- Ensure the argument reads as a unified piece, not separate components
+
+Structure:
+1. Opening statement opposing the proposition
+2. Clear presentation of your main claim
+3. Detailed reasoning with evidence and examples
+4. Acknowledgment of opposing viewpoints (concession)
+5. Strong concluding statement
+
+Example format:
+"The proposition that [restate proposition] is fundamentally flawed. [Main claim]. [Detailed reasoning with evidence]. [Concession acknowledging opposing views]. [Strong conclusion reinforcing your position]."
+
+Now generate a coherent counterargument using the provided components:
+
+Final Counterargument:
+

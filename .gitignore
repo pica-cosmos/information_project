@@ -1,0 +1,24 @@
+# 環境・設定ファイル
+.env
+*.log
+__pycache__/
+*.pyc
+*.pyo
+
+# 出力ファイル
+*.json
+americano_output_*.json
+result.json
+
+# IDE設定
+.vscode/
+settings.json
+
+# 仮想環境
+venv/
+env/
+americano_env/
+
+# その他
+.DS_Store
+Thumbs.db

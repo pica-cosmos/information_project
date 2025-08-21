@@ -1,0 +1,30 @@
+Background: Given a proposition: {proposition}
+We want to generate a counterargument to refute the proposition.
+
+Given a claim and a reasoning of the counterargument, we want to generate a short and brief concession to deal with potential dissenters and predict problems that might weaken the claim and reasoning.
+
+Claim: {claim}
+Reasoning: {reasoning}
+
+Requirements:
+- Acknowledge potential counterarguments or limitations of your position
+- Show understanding of opposing viewpoints without undermining your main argument
+- Demonstrate balanced and nuanced thinking
+- Be brief and focused (1-2 sentences)
+- Use appropriate concession language (e.g., "While...", "Although...", "It is true that...")
+- Maintain the overall strength of your argument while showing intellectual honesty
+
+Example:
+Claim: "Mandatory voting violates individual freedom and the right to political abstention."
+Reasoning: "The fundamental principle of democracy includes not only the right to vote but also the right to abstain from voting as a form of political expression..."
+Concession: "While mandatory voting does ensure broader representation and can reduce the influence of extreme political factions, the cost to individual liberty and authentic democratic participation outweighs these potential benefits."
+
+Structure:
+- Start with a concession phrase
+- Acknowledge the strongest opposing argument
+- Briefly explain why your position still holds despite this acknowledgment
+
+Now generate a concession for the given claim and reasoning:
+
+Concession:
+
