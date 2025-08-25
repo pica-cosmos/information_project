@@ -1,6 +1,6 @@
-Generate a comprehensive counterargument report against the following proposition: ##input_proposition
+Generate a comprehensive argument report arguing "NO" to the following question: ##input_proposition
 
-Your task is to write a detailed 1200-word report that integrates analytical arguments with compelling personal narratives. You must include the following components:
+Your task is to write a detailed 1200-word report that integrates analytical arguments with compelling personal narratives to argue against the "YES" position. You must include the following components:
 
 **Main Claim:** ##claim
 **Supporting Reasoning:** ##reasoning  
@@ -11,8 +11,8 @@ Your task is to write a detailed 1200-word report that integrates analytical arg
 1. **Opening with Personal Hook (150-200 words)**
    - Begin with a vivid, specific moment from your experience
    - Set the scene with concrete details (time, place, people present)
-   - Lead into your opposition to the proposition
-   - Preview your main claim
+   - Lead into your "NO" position on the question
+   - Preview your main argument for why the answer should be "NO"
 
 2. **First Detailed Experience Story (250-300 words)**
    - Tell a complete narrative with beginning, middle, and end
@@ -20,7 +20,7 @@ Your task is to write a detailed 1200-word report that integrates analytical arg
    - Mention exact details: dates, locations, names (can be anonymized), numbers
    - Describe your emotional response and thought process
    - Show the human impact and consequences
-   - Connect directly to why the proposition is flawed
+   - Connect directly to why the answer to the question should be "NO"
 
 3. **Analytical Deep Dive (300-350 words)**
    - Present systematic reasoning based on your expertise
@@ -74,9 +74,9 @@ Your task is to write a detailed 1200-word report that integrates analytical arg
 
 **Connect Each Story to Arguments By:**
 - Explicitly stating "This experience taught me that..."
-- Drawing direct parallels between story details and proposition flaws
+- Drawing direct parallels between story details and reasons to answer "NO"
 - Using stories as evidence, not just illustration
-- Showing how personal experience validates your analytical reasoning
+- Showing how personal experience validates your "NO" position
 
 **TONE:** Write as someone whose professional life and personal values have been shaped by real encounters with this issue. Be authoritative yet humble, analytical yet deeply human. Your stories should feel like something you'd share with trusted colleagues over coffee - detailed, honest, and meaningful.
 

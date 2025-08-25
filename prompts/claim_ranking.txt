@@ -1,16 +1,16 @@
-Task: Given a proposition and several claims which try to refute the proposition, please select the best claim that can be used to generate a counterargument against the proposition.
+Task: Given a question and several claims that support answering "NO" to the question, please select the best claim that can be used to generate a strong argument for the "NO" position.
 
-Proposition: {proposition}
+Question: {proposition}
 
 Claims:
 {claims}
 
 Evaluation Criteria:
-1. Relevance to the proposition - How directly does the claim address the proposition?
-2. Potential for strong argumentation - Can this claim be well-supported with evidence and reasoning?
+1. Relevance to the question - How directly does the claim support the "NO" answer?
+2. Potential for strong argumentation - Can this claim be well-supported with evidence and reasoning for the "NO" position?
 3. Clarity and directness - Is the claim clear and easy to understand?
 4. Logical soundness - Is the claim logically consistent and reasonable?
-5. Persuasive potential - How likely is this claim to convince readers?
+5. Persuasive potential - How likely is this claim to convince readers to answer "NO"?
 
 Please analyze each claim based on these criteria and select the best one.
 

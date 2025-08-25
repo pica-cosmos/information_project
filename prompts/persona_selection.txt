@@ -1,15 +1,15 @@
-From the following persona candidates, select the 5 most diverse and compelling personas to generate counterarguments for: ##input_proposition
+From the following persona candidates, select the 5 most diverse and compelling personas to argue "NO" to the question: ##input_proposition
 
 Candidate personas:
 ###candidate_list
 
 Selection criteria:
 1. **Diversity**: Choose personas from different backgrounds, expertise areas, and perspectives
-2. **Strength of argument**: Prioritize personas with the most compelling and well-reasoned claims
-3. **Representativeness**: Ensure the selected personas provide comprehensive coverage of opposition viewpoints
+2. **Strength of argument**: Prioritize personas with the most compelling and well-reasoned claims for answering "NO"
+3. **Representativeness**: Ensure the selected personas provide comprehensive coverage of "NO" viewpoints
 4. **Credibility**: Favor personas with relevant expertise and authority on the topic
 5. **Uniqueness**: Avoid personas with overlapping perspectives or similar arguments
 
-Your goal is to select 5 personas that together would provide the strongest, most diverse set of counterarguments against the proposition.
+Your goal is to select 5 personas that together would provide the strongest, most diverse set of arguments for why the answer should be "NO".
 
 Return the selected 5 personas in the same JSON format as provided, one per line, without additional formatting.

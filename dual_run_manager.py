@@ -82,7 +82,7 @@ class DualRunManager:
         }
     
     def save_dual_results(self, first_run: Dict[str, Any], second_run: Dict[str, Any], 
-                         proposition: str) -> Tuple[Path, Path]:
+                         proposition: str, save_individual_files: bool = True) -> Tuple[Path, Path]:
         """
         Save dual run results to separate files.
         
@@ -90,10 +90,15 @@ class DualRunManager:
             first_run: Results from first run
             second_run: Results from second run
             proposition: The proposition used
+            save_individual_files: Whether to save individual run files
             
         Returns:
             Tuple of (first_run_path, second_run_path)
         """
+        if not save_individual_files:
+            # Return dummy paths when not saving individual files
+            return Path("batch_mode_no_individual_files"), Path("batch_mode_no_individual_files")
+        
         results_dir = Path("results")
         results_dir.mkdir(exist_ok=True)
         

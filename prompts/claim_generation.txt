@@ -1,17 +1,17 @@
-Background: Given a proposition: {proposition}
-We want to generate a counterargument to refute the proposition.
+Background: Given a question: {proposition}
+We want to generate an argument for answering "NO" to the question.
 
-Task: Generate a short claim to refute the proposition: {proposition}
+Task: Generate a short claim to argue "NO" for the question: {proposition}
 
 Requirements:
-- The claim should directly oppose the given proposition
+- The claim should directly support the "NO" answer to the given question
 - Keep it concise and clear (1-2 sentences)
-- Focus on the main point of disagreement
+- Focus on the main reason for answering "NO"
 - Ensure the claim is arguable and can be supported with reasoning
 - Make the claim specific and actionable
 
 Example:
-Proposition: "Voting should be mandatory"
+Question: "Should voting be mandatory?"
 Claim: "Mandatory voting violates individual freedom and the right to political abstention."
 
 Now generate a claim for the given proposition:

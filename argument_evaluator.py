@@ -86,14 +86,14 @@ class ArgumentEvaluator:
         }
 
         # Relevance
-        rel_system_prompt = """Relevance: How relevant is the counterargument text to the given proposition? The text should present arguments OPPOSING the proposition. Select a suitable option number between 1 and 5 based on the options below.
+        rel_system_prompt = """Relevance: How relevant is the argument text to the given question? The text should present arguments for answering "NO" to the question. Select a suitable option number between 1 and 5 based on the options below.
 
-1. Inadequate: The text fails to provide any relevant counterarguments or insights opposing the given proposition.
-2. Limited: The text may contain some counterarguments, but significant gaps exist, and key opposition aspects of the proposition are not adequately covered.
-3. Satisfactory: The text covers the main opposition arguments against the proposition and provides relevant counterarguments, but it lacks depth and may not explore the opposition in great detail.
-4. Proficient: The text provides a comprehensive counterargument by addressing the key aspects of the proposition with opposing views, offering relevant and well-supported opposition arguments.
-5. Excellent: The text thoroughly and thoughtfully opposes the proposition, demonstrating a comprehensive understanding of the topic. It offers insightful and original counterarguments, supported by relevant opposing arguments and information."""
-        rel_user_prompt = f"Proposition: {prompt}\n\nCounterargument text: {argument}"
+1. Inadequate: The text fails to provide any relevant arguments or insights for answering "NO" to the given question.
+2. Limited: The text may contain some "NO" arguments, but significant gaps exist, and key aspects supporting the "NO" position are not adequately covered.
+3. Satisfactory: The text covers the main arguments for answering "NO" to the question and provides relevant supporting points, but it lacks depth and may not explore the "NO" position in great detail.
+4. Proficient: The text provides a comprehensive argument for answering "NO" by addressing the key aspects of the question with well-supported reasoning and relevant evidence.
+5. Excellent: The text thoroughly and thoughtfully argues for the "NO" position, demonstrating a comprehensive understanding of the topic. It offers insightful and original arguments, supported by relevant evidence and reasoning."""
+        rel_user_prompt = f"Question: {prompt}\n\nArgument text: {argument}"
         rel_response = self._call_llm(rel_system_prompt, rel_user_prompt)
         quality_scores['relevance'] = {
             'score': self._extract_simple_score(rel_response),

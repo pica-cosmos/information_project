@@ -19,6 +19,7 @@ from synthesis_manager import SynthesisManager
 from evaluation_manager import EvaluationManager
 from dual_run_manager import DualRunManager
 from dual_evaluation_manager import DualEvaluationManager
+from batch_evaluator import BatchEvaluator
 from data_models import ArgumentGenerationException
 
 
@@ -457,6 +458,9 @@ Examples:
   python main.py -m --proposition "Climate change is urgent" --no-evaluation
   python main.py -m --proposition "Social media harms society" --dual-run
   
+  # Batch evaluation mode (50 propositions, averaged scores only)
+  python main.py --batch-evaluation
+  
   # Interactive mode
   python main.py --interactive
         """
@@ -542,6 +546,12 @@ Examples:
         help="Run the complete process twice for diversity evaluation between runs"
     )
     
+    parser.add_argument(
+        "--batch-evaluation",
+        action="store_true", 
+        help="Run batch evaluation on 50 propositions and output only averaged scores"
+    )
+    
     args = parser.parse_args()
     
     # Set up logging
@@ -572,6 +582,23 @@ Examples:
     # Run in interactive mode
     if args.interactive:
         interactive_mode()
+        return
+    
+    # Run batch evaluation mode
+    if args.batch_evaluation:
+        logger.info("Starting batch evaluation mode")
+        try:
+            batch_evaluator = BatchEvaluator()
+            output_path = batch_evaluator.run_and_save(
+                propositions_file="propositions.json",
+                num_agents=5,
+                output_file="batch_evaluation_results.json"
+            )
+            print(f"Batch evaluation completed. Results saved to: {output_path}")
+        except Exception as e:
+            logger.error(f"Batch evaluation failed: {e}")
+            print(f"Batch evaluation failed: {e}")
+            sys.exit(1)
         return
     
     # Generate counterargument for single proposition
