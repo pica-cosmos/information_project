@@ -47,26 +47,68 @@ class ArgumentGenerator:
         Raises:
             ArgumentGenerationException: If generation fails
         """
-        self.logger.info(f"Starting counterargument generation for: {proposition[:100]}...")
+        return self._generate_counterargument_internal(proposition, None, None)
+
+    def generate_counterargument_with_persona(self, proposition: str, persona: dict, persona_claim: str = None) -> ArgumentResult:
+        """
+        Generate a complete counterargument using a specific persona.
+        
+        Args:
+            proposition: The proposition to refute
+            persona: Persona dictionary with name, description, and claim
+            persona_claim: Optional pre-defined claim from persona
+            
+        Returns:
+            ArgumentResult containing the generated counterargument
+            
+        Raises:
+            ArgumentGenerationException: If generation fails
+        """
+        return self._generate_counterargument_internal(proposition, persona, persona_claim)
+
+    def _generate_counterargument_internal(self, proposition: str, persona: dict = None, persona_claim: str = None) -> ArgumentResult:
+        """
+        Internal method for generating counterarguments with optional persona.
+        
+        Args:
+            proposition: The proposition to refute
+            persona: Optional persona dictionary
+            persona_claim: Optional pre-defined claim
+            
+        Returns:
+            ArgumentResult containing the generated counterargument
+            
+        Raises:
+            ArgumentGenerationException: If generation fails
+        """
+        persona_info = f" with persona: {persona.get('name', 'Unknown')}" if persona else ""
+        self.logger.info(f"Starting counterargument generation for: {proposition[:100]}...{persona_info}")
         start_time = time.time()
         
         try:
             # Step 1: Generate and select claim
-            self.logger.info("Step 1: Generating claim")
-            claim, claim_candidates = self._generate_and_select_claim(proposition)
+            if persona_claim:
+                # Use pre-defined claim from persona
+                self.logger.info("Step 1: Using persona claim")
+                claim = persona_claim
+                claim_candidates = [persona_claim]
+            else:
+                # Generate claim normally (or with persona context)
+                self.logger.info("Step 1: Generating claim")
+                claim, claim_candidates = self._generate_and_select_claim_with_persona(proposition, persona)
             
-            # Step 2: Generate reasoning
+            # Step 2: Generate reasoning (with persona context)
             self.logger.info("Step 2: Generating reasoning")
-            reasoning = self._generate_reasoning(proposition, claim)
+            reasoning = self._generate_reasoning_with_persona(proposition, claim, persona)
             
-            # Step 3: Generate concession
+            # Step 3: Generate concession (with persona context)
             self.logger.info("Step 3: Generating concession")
-            concession = self._generate_concession(proposition, claim, reasoning)
+            concession = self._generate_concession_with_persona(proposition, claim, reasoning, persona)
             
-            # Step 4: Generate final argument
+            # Step 4: Generate final argument (with persona context)
             self.logger.info("Step 4: Generating final argument")
-            final_argument = self._generate_final_argument(
-                proposition, claim, reasoning, concession
+            final_argument = self._generate_final_argument_with_persona(
+                proposition, claim, reasoning, concession, persona
             )
             
             # Create result
@@ -86,7 +128,8 @@ class ArgumentGenerator:
                 generation_time=generation_time,
                 metadata={
                     "model": self.llm_service.model,
-                    "config": self.config.__dict__
+                    "config": self.config.__dict__,
+                    "persona": persona.get('name', 'None') if persona else 'None'
                 }
             )
             
@@ -97,6 +140,27 @@ class ArgumentGenerator:
             self.logger.error(f"Counterargument generation failed: {str(e)}")
             raise ArgumentGenerationException(f"Failed to generate counterargument: {str(e)}")
     
+    def _generate_and_select_claim_with_persona(self, proposition: str, persona: dict = None) -> tuple[str, List[str]]:
+        """
+        Generate multiple claim candidates and select the best one, optionally using persona context.
+        
+        Args:
+            proposition: The proposition to refute
+            persona: Optional persona dictionary for context
+            
+        Returns:
+            Tuple of (selected_claim, all_candidates)
+        """
+        if persona is None:
+            return self._generate_and_select_claim(proposition)
+        
+        # Use persona's predefined claim if available
+        if persona.get('claim'):
+            return persona['claim'], [persona['claim']]
+        
+        # Otherwise generate normally
+        return self._generate_and_select_claim(proposition)
+
     def _generate_and_select_claim(self, proposition: str) -> tuple[str, List[str]]:
         """
         Generate multiple claim candidates and select the best one.
@@ -276,6 +340,38 @@ class ArgumentGenerator:
         
         return self._clean_reasoning(reasoning)
     
+    def _generate_reasoning_with_persona(self, proposition: str, claim: str, persona: dict = None) -> str:
+        """
+        Generate detailed reasoning with optional persona context.
+        
+        Args:
+            proposition: The proposition to refute
+            claim: The claim to support
+            persona: Optional persona dictionary for context
+            
+        Returns:
+            Generated reasoning text
+        """
+        if persona is None:
+            return self._generate_reasoning(proposition, claim)
+        
+        # Create persona-enhanced prompt
+        base_prompt = self.prompt_manager.get_reasoning_generation_prompt(proposition, claim)
+        
+        # Add persona context (LLM4ArgGen style placeholder replacement)
+        persona_context = f"\nContext: You are arguing from the perspective of {persona.get('description', 'an expert')}. " + \
+                         f"Your background gives you unique insights into why {claim}."
+        
+        enhanced_prompt = base_prompt.replace("##input_proposition", proposition) + persona_context
+        
+        reasoning = self.llm_service.generate(
+            enhanced_prompt,
+            temperature=self.config.reasoning_temperature,
+            max_tokens=self.config.max_tokens
+        )
+        
+        return self._clean_reasoning(reasoning)
+    
     def _clean_reasoning(self, reasoning: str) -> str:
         """
         Clean and format generated reasoning.
@@ -320,6 +416,41 @@ class ArgumentGenerator:
             prompt,
             temperature=self.config.concession_temperature,
             max_tokens=self.config.max_tokens // 2  # Concessions should be shorter
+        )
+        
+        return self._clean_concession(concession)
+    
+    def _generate_concession_with_persona(self, proposition: str, claim: str, reasoning: str, persona: dict = None) -> str:
+        """
+        Generate concession with optional persona context.
+        
+        Args:
+            proposition: The proposition to refute
+            claim: The generated claim
+            reasoning: The generated reasoning
+            persona: Optional persona dictionary for context
+            
+        Returns:
+            Generated concession text
+        """
+        if persona is None:
+            return self._generate_concession(proposition, claim, reasoning)
+        
+        # Create persona-enhanced prompt
+        base_prompt = self.prompt_manager.get_concession_generation_prompt(
+            proposition, claim, reasoning
+        )
+        
+        # Add persona context
+        persona_context = f"\nContext: As {persona.get('description', 'an expert')}, " + \
+                         f"acknowledge valid points from the opposing perspective while maintaining your stance."
+        
+        enhanced_prompt = base_prompt.replace("##input_proposition", proposition) + persona_context
+        
+        concession = self.llm_service.generate(
+            enhanced_prompt,
+            temperature=self.config.concession_temperature,
+            max_tokens=self.config.max_tokens // 2
         )
         
         return self._clean_concession(concession)
@@ -374,6 +505,122 @@ class ArgumentGenerator:
         )
         
         return self._clean_final_argument(final_argument)
+    
+    def _generate_final_argument_with_persona(self, proposition: str, claim: str, 
+                                            reasoning: str, concession: str, persona: dict = None) -> str:
+        """
+        Generate the final integrated argument with optional persona context.
+        
+        Args:
+            proposition: The proposition to refute
+            claim: The generated claim
+            reasoning: The generated reasoning
+            concession: The generated concession
+            persona: Optional persona dictionary for context
+            
+        Returns:
+            Final integrated argument
+        """
+        if persona is None:
+            return self._generate_final_argument(proposition, claim, reasoning, concession)
+        
+        # Create persona-enhanced prompt with story template
+        try:
+            # Try to use the story-enhanced template first
+            story_template_path = self.prompt_manager.prompts_dir / "argument_generation_with_stories.txt"
+            if story_template_path.exists():
+                with open(story_template_path, 'r', encoding='utf-8') as f:
+                    base_prompt = f.read()
+                    base_prompt = base_prompt.replace("##claim", claim)
+                    base_prompt = base_prompt.replace("##reasoning", reasoning)
+                    base_prompt = base_prompt.replace("##concession", concession)
+            else:
+                # Fallback to regular template
+                base_prompt = self.prompt_manager.get_argument_generation_prompt(
+                    proposition, claim, reasoning, concession
+                )
+        except Exception:
+            # Fallback to regular template if anything goes wrong
+            base_prompt = self.prompt_manager.get_argument_generation_prompt(
+                proposition, claim, reasoning, concession
+            )
+        
+        # Add detailed persona context with specific storytelling instructions
+        persona_name = persona.get('name', 'an expert')
+        persona_desc = persona.get('description', 'with relevant expertise')
+        
+        persona_context = f"\n\n**PERSONA INSTRUCTIONS:**\n" + \
+                         f"You are {persona_name}: {persona_desc}\n\n" + \
+                         f"**STORYTELLING REQUIREMENTS:**\n" + \
+                         f"1. Include at least 2-3 personal anecdotes/experiences that are authentic to your background\n" + \
+                         f"2. Each story should have specific details: names (can be anonymized), dates/timeframes, locations, concrete outcomes\n" + \
+                         f"3. Use first-person narrative with phrases like:\n" + \
+                         f"   - 'In my {self._get_experience_years(persona_desc)} years as...'\n" + \
+                         f"   - 'I recall a specific incident when...'\n" + \
+                         f"   - 'During my work on [specific project/case]...'\n" + \
+                         f"   - 'A client once told me...'\n" + \
+                         f"   - 'I witnessed firsthand how...'\n" + \
+                         f"4. Include dialogue when relevant: direct quotes from colleagues, clients, or stakeholders\n" + \
+                         f"5. Mention specific numbers, statistics, or measurable outcomes from your experiences\n" + \
+                         f"6. Show emotional impact and human consequences of the issues you've encountered\n" + \
+                         f"7. Connect each story directly back to why you oppose the proposition\n\n" + \
+                         f"**AUTHENTICITY GUIDELINES:**\n" + \
+                         f"- Draw from the realistic scenarios someone in your position would encounter\n" + \
+                         f"- Reference industry-specific challenges, terminology, and contexts\n" + \
+                         f"- Include both successful interventions and concerning failures you've observed\n" + \
+                         f"- Balance professional expertise with personal conviction\n\n" + \
+                         f"Write as if you're presenting to a policy committee, combining rigorous analysis with compelling human stories."
+        
+        enhanced_prompt = base_prompt.replace("##input_proposition", proposition) + persona_context
+        
+        final_argument = self.llm_service.generate(
+            enhanced_prompt,
+            temperature=self.config.argument_temperature,
+            max_tokens=min(self.config.max_tokens * 3, 4000)  # Allow longer arguments for report format
+        )
+        
+        return self._clean_final_argument(final_argument)
+    
+    def _get_experience_years(self, persona_description: str) -> str:
+        """
+        Extract or infer experience years from persona description.
+        
+        Args:
+            persona_description: Description of the persona
+            
+        Returns:
+            String representing years of experience
+        """
+        import re
+        
+        # Look for explicit year mentions
+        year_patterns = [
+            r'(\d+)\s*years?',
+            r'(\d+)\s*decades?',
+            r'over\s*(\d+)',
+            r'more than\s*(\d+)'
+        ]
+        
+        for pattern in year_patterns:
+            match = re.search(pattern, persona_description.lower())
+            if match:
+                years = int(match.group(1))
+                if 'decade' in pattern:
+                    years *= 10
+                return str(years)
+        
+        # Infer from professional titles/positions
+        senior_indicators = ['senior', 'chief', 'director', 'professor', 'veteran', 'experienced']
+        junior_indicators = ['junior', 'assistant', 'new', 'recent', 'emerging']
+        
+        desc_lower = persona_description.lower()
+        
+        if any(indicator in desc_lower for indicator in senior_indicators):
+            return "15+"
+        elif any(indicator in desc_lower for indicator in junior_indicators):
+            return "3-5"
+        else:
+            return "10"  # Default assumption
     
     def _clean_final_argument(self, argument: str) -> str:
         """

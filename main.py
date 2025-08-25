@@ -13,6 +13,8 @@ from config import Config
 from llm_service import LLMService, RateLimitedLLMService
 from prompt_manager import PromptManager
 from argument_generator import ArgumentGenerator
+from multi_agent_generator import MultiAgentArgumentGenerator
+from output_manager import MultiAgentOutputManager
 from data_models import ArgumentGenerationException
 
 
@@ -66,6 +68,119 @@ def create_services():
     )
     
     return llm_service, prompt_manager, argument_generator
+
+
+def generate_multi_agent_arguments(proposition: str, num_agents: int = 5, output_file: str = None,
+                                  verbose: bool = False, auto_save: bool = False, save_summary: bool = False) -> dict:
+    """
+    Generate counterarguments using multiple AI agents with different personas.
+    
+    Args:
+        proposition: The proposition to refute
+        num_agents: Number of AI agents (personas) to use
+        output_file: Optional file to save the result
+        verbose: Whether to print detailed output
+        auto_save: Whether to automatically save to timestamped JSON file
+        save_summary: Whether to save a human-readable summary report
+        
+    Returns:
+        Dictionary containing the generation result
+    """
+    logger = logging.getLogger('americano')
+    
+    try:
+        # Create services
+        llm_service, prompt_manager, _ = create_services()
+        
+        # Create multi-agent generator
+        generation_config = Config.get_generation_config()
+        multi_agent_generator = MultiAgentArgumentGenerator(
+            llm_service=llm_service,
+            prompt_manager=prompt_manager,
+            config=generation_config,
+            num_agents=num_agents
+        )
+        
+        if verbose:
+            print(f"Generating counterarguments with {num_agents} AI agents for: {proposition}")
+            print(f"Using model: {llm_service.model}")
+            print("=" * 70)
+        
+        # Generate multi-agent arguments
+        result = multi_agent_generator.generate_multi_agent_arguments(proposition)
+        
+        if verbose:
+            print(f"\n=== MULTI-AGENT COUNTERARGUMENT ANALYSIS ===")
+            print(f"Proposition: {result['proposition']}")
+            print(f"Number of Agents: {result['num_agents']}")
+            print(f"Generation Time: {result['generation_time']:.2f} seconds")
+            print("\n" + "=" * 70)
+            
+            # Display each agent's result
+            for i, agent_result in enumerate(result['agent_arguments'], 1):
+                persona = agent_result['persona']
+                print(f"\n--- Agent {i}: {persona.get('name', 'Unknown')} ---")
+                print(f"Background: {persona.get('description', 'N/A')[:100]}...")
+                
+                if agent_result.get('argument'):
+                    arg = agent_result['argument']
+                    print(f"Main Claim: {arg.get('claim', 'N/A')}")
+                    print(f"Word Count: {arg.get('word_count', 0)}")
+                    print(f"Generation Time: {agent_result.get('generation_time', 0):.2f}s")
+                    
+                    if verbose and arg.get('final_argument'):
+                        print(f"\nFull Report Preview:")
+                        preview = arg['final_argument'][:200] + "..." if len(arg['final_argument']) > 200 else arg['final_argument']
+                        print(preview)
+                else:
+                    print(f"Status: Generation failed - {agent_result.get('error', 'Unknown error')}")
+        
+        # Save outputs
+        output_manager = MultiAgentOutputManager()
+        
+        if output_file or auto_save:
+            # Format the result
+            formatted_result = output_manager.format_multi_agent_result(result)
+            
+            # Determine output filename - use "result.json" as default if save_summary is requested
+            if save_summary and not output_file and not auto_save:
+                output_file = "result.json"
+            
+            # Save the result
+            if output_file == "result.json" or (save_summary and not auto_save):
+                output_path = Path("result.json")
+                with open(output_path, 'w', encoding='utf-8') as f:
+                    json.dump(formatted_result, f, indent=2, ensure_ascii=False)
+                if verbose:
+                    print(f"\nJSON result saved to: {output_path}")
+            else:
+                saved_path = output_manager.save_to_json(result, output_file, auto_save)
+                if verbose:
+                    print(f"\nJSON result saved to: {saved_path}")
+        elif save_summary:
+            # If only summary is requested without other output options, save to result.json
+            formatted_result = output_manager.format_multi_agent_result(result)
+            
+            output_path = Path("result.json")
+            with open(output_path, 'w', encoding='utf-8') as f:
+                json.dump(formatted_result, f, indent=2, ensure_ascii=False)
+            if verbose:
+                print(f"\nResult saved to: {output_path}")
+        
+        # Return formatted result for API compatibility
+        return output_manager.format_multi_agent_result(result)
+        
+    except ArgumentGenerationException as e:
+        logger.error(f"Multi-agent argument generation failed: {e}")
+        if verbose:
+            print(f"Error: {e}")
+        return {"error": str(e)}
+    
+    except Exception as e:
+        logger.error(f"Unexpected error: {e}")
+        if verbose:
+            print(f"Unexpected error: {e}")
+        return {"error": f"Unexpected error: {e}"}
 
 
 def generate_counterargument(proposition: str, output_file: str = None, 
@@ -185,8 +300,8 @@ def interactive_mode():
                 print("Please enter a proposition.")
                 continue
             
-            print("\nGenerating counterargument...")
-            result = generate_counterargument(proposition, verbose=True, auto_save=True)
+            print("\nGenerating counterarguments with multiple AI agents...")
+            result = generate_multi_agent_arguments(proposition, num_agents=5, verbose=True, auto_save=False, save_summary=True)
             
             if "error" in result:
                 print(f"Generation failed: {result['error']}")
@@ -208,9 +323,17 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
+  # Single agent mode (original)
   python main.py --proposition "Voting should be mandatory"
-  python main.py --interactive
   python main.py --proposition "Climate change is not real" --output result.json
+  
+  # Multi-agent mode (5 AI personas)
+  python main.py --multi-agent --proposition "Voting should be mandatory"
+  python main.py -m --proposition "Social media should be regulated" --save-summary
+  python main.py -m -n 3 --proposition "Remote work is better" --auto-save
+  
+  # Interactive mode
+  python main.py --interactive
         """
     )
     
@@ -257,6 +380,25 @@ Examples:
         help="Automatically save output to timestamped JSON file in current directory"
     )
     
+    parser.add_argument(
+        "--multi-agent", "-m",
+        action="store_true",
+        help="Use multi-agent mode with multiple AI personas (default: single agent)"
+    )
+    
+    parser.add_argument(
+        "--num-agents", "-n",
+        type=int,
+        default=5,
+        help="Number of AI agents to use in multi-agent mode (default: 5)"
+    )
+    
+    parser.add_argument(
+        "--save-summary",
+        action="store_true",
+        help="Save a human-readable summary report in addition to JSON"
+    )
+    
     args = parser.parse_args()
     
     # Set up logging
@@ -291,12 +433,24 @@ Examples:
     
     # Generate counterargument for single proposition
     if args.proposition:
-        result = generate_counterargument(
-            proposition=args.proposition,
-            output_file=args.output,
-            verbose=args.verbose or not args.output,
-            auto_save=args.auto_save
-        )
+        if args.multi_agent:
+            # Multi-agent mode
+            result = generate_multi_agent_arguments(
+                proposition=args.proposition,
+                num_agents=args.num_agents,
+                output_file=args.output,
+                verbose=args.verbose or not args.output,
+                auto_save=args.auto_save,
+                save_summary=args.save_summary
+            )
+        else:
+            # Single agent mode (original functionality)
+            result = generate_counterargument(
+                proposition=args.proposition,
+                output_file=args.output,
+                verbose=args.verbose or not args.output,
+                auto_save=args.auto_save
+            )
         
         if "error" in result:
             sys.exit(1)

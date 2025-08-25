@@ -1,0 +1,25 @@
+Create 10 diverse personas who would oppose the following proposition: ##input_proposition
+
+Each persona should be formatted as JSON with the following structure:
+{"name": "persona_name", "description": "detailed background and perspective", "claim": "their main counterargument"}
+
+Generate varied perspectives from different backgrounds such as:
+- Academic experts from relevant fields
+- Industry professionals with practical experience  
+- Citizens with different socioeconomic backgrounds
+- Representatives of affected communities
+- Policy analysts and researchers
+- Legal experts
+- Economists and business leaders
+- Social activists and advocates
+- Religious or cultural leaders
+- International perspectives
+
+Each persona should have:
+1. A clear name/title indicating their role or expertise
+2. A detailed description of their background, expertise, and why they oppose the proposition
+3. A specific, well-reasoned claim that serves as their main counterargument
+
+Ensure the personas represent diverse viewpoints and provide comprehensive coverage of potential opposition arguments.
+
+Return only the JSON objects, one per line, without additional formatting.

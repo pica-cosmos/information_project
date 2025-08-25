@@ -1,0 +1,50 @@
+Generate a comprehensive counterargument report against the following proposition: ##input_proposition
+
+Your task is to write a detailed 1000-word report that integrates the following components:
+
+**Main Claim:** ##claim
+**Supporting Reasoning:** ##reasoning  
+**Concessions:** ##concession
+
+**REPORT STRUCTURE REQUIREMENTS:**
+
+1. **Introduction (150-200 words)**
+   - Clearly state your opposition to the proposition
+   - Introduce your main claim
+   - Preview your key arguments
+
+2. **Personal Experience Section 1 (200-250 words)**
+   - Share a specific, detailed story from your background that relates to the proposition
+   - Include concrete details: dates, places, people, conversations, outcomes
+   - Use first-person narrative ("In my experience as...", "I once witnessed...")
+   - Connect this experience directly to why you oppose the proposition
+
+3. **Detailed Reasoning (250-300 words)**
+   - Present your analytical arguments
+   - Use data, research, or expert knowledge from your field
+   - Reference broader implications and consequences
+
+4. **Personal Experience Section 2 (200-250 words)**
+   - Share another specific story or case study you've encountered
+   - Make this experience different from the first (different context, time, people)
+   - Again, use vivid details and first-person perspective
+   - Show how this reinforces your opposition
+
+5. **Acknowledgment and Response (100-150 words)**
+   - Acknowledge the valid points mentioned in your concessions
+   - Explain why these don't outweigh your concerns
+   - Maintain respectful tone while standing firm
+
+6. **Conclusion (100-150 words)**
+   - Summarize your key points
+   - End with a compelling final statement
+   - Optional: Include a brief third micro-story or example
+
+**STORYTELLING GUIDELINES:**
+- Make experiences feel authentic and specific to your persona
+- Include emotional elements and human impact
+- Use dialogue when appropriate ("My colleague said...", "The client asked me...")
+- Mention specific numbers, timelines, or outcomes when relevant
+- Connect each story back to the broader argument against the proposition
+
+**TONE:** Professional but personal, authoritative yet empathetic, drawing on your unique expertise and life experience.
