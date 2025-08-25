@@ -32,7 +32,7 @@ class PromptManager:
             "claim_ranking": "claim_ranking.txt",
             "reasoning_generation": "reasoning_generation.txt",
             "concession_generation": "concession_generation.txt",
-            "argument_generation": "argument_generation.txt"
+            "argument_generation": "argument_generation_with_stories.txt"
         }
         
         for template_name, file_name in template_files.items():
@@ -180,6 +180,34 @@ class PromptManager:
             raise PromptManagerException(f"Template not found: {template_name}")
         
         return template
+    
+    def load_prompt(self, file_path: str) -> str:
+        """
+        Load prompt from file path.
+        
+        Args:
+            file_path: Path to prompt file (relative to prompts_dir)
+            
+        Returns:
+            Prompt content
+        """
+        full_path = os.path.join(self.prompts_dir, file_path)
+        
+        try:
+            with open(full_path, 'r', encoding='utf-8') as f:
+                content = f.read().strip()
+                self.logger.debug(f"Loaded prompt from: {file_path}")
+                return content
+        
+        except FileNotFoundError:
+            error_msg = f"Prompt file not found: {full_path}"
+            self.logger.error(error_msg)
+            raise PromptManagerException(error_msg)
+        
+        except Exception as e:
+            error_msg = f"Error loading prompt {file_path}: {str(e)}"
+            self.logger.error(error_msg)
+            raise PromptManagerException(error_msg)
     
     def list_templates(self) -> List[str]:
         """

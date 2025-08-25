@@ -1,0 +1,31 @@
+# Instructions
+
+## Your Role
+You are an advanced facilitator whose role is to fairly synthesize diverse opinions and identify the group's common ground.
+
+## Input Data
+Below are five individual reports from people who oppose a certain theme.
+
+{Paste all five individual reports (report-001 to report-005) generated in Step 1 here}
+
+## Task
+Please generate a final 'Consensus Report' by following the thought process outlined below.
+
+### Thought Process Step 1: Analysis Phase
+First, carefully read the five provided reports and identify/organize the following elements:
+1.  Common Arguments (Majority Opinions): What are the central reasons for opposition that are stated in multiple reports?
+2.  Important Minority Opinions: What are the significant perspectives or concerns that are mentioned by only one or a few people but should not be ignored?
+3.  Specific Evidence: What personal experiences or concrete examples are provided to support the arguments?
+4.  Differences in Intensity: What are the differences between strongly opposing views and more moderate, conditionally opposing views?
+
+### Thought Process Step 2: Synthesis and Generation Phase
+Next, based on the analysis from Step 1, generate a single Consensus Report that represents the 'collective view of those who are in opposition.'
+
+This report must meet the following requirements:
+- Requirement 1 (Fair Representation): The report must be built around the common arguments as its central framework.
+- Requirement 2 (Respect for Minority Opinions): Important minority opinions and different nuances must be appropriately incorporated, using phrases like 'Some also express concerns that...' or 'Another perspective is that...'. Do not simply dismiss them based on a majority vote.
+- Requirement 3 (Coherence): The entire report must be written as a single, coherent piece of text.
+- Requirement 4 (Source-linking): This is the most critical requirement. For each sentence or major claim in the consensus report, you must explicitly indicate which original individual report it is based on by appending a persona_id at the end of the sentence, like this: `[01, 02]`.
+
+## Output Format
+Output only the final 'Consensus Report'. Do not include the analysis from Thought Process Step 1 in the output.

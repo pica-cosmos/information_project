@@ -1,50 +1,84 @@
 Generate a comprehensive counterargument report against the following proposition: ##input_proposition
 
-Your task is to write a detailed 1000-word report that integrates the following components:
+Your task is to write a detailed 1200-word report that integrates analytical arguments with compelling personal narratives. You must include the following components:
 
 **Main Claim:** ##claim
 **Supporting Reasoning:** ##reasoning  
 **Concessions:** ##concession
 
-**REPORT STRUCTURE REQUIREMENTS:**
+**MANDATORY REPORT STRUCTURE:**
 
-1. **Introduction (150-200 words)**
-   - Clearly state your opposition to the proposition
-   - Introduce your main claim
-   - Preview your key arguments
+1. **Opening with Personal Hook (150-200 words)**
+   - Begin with a vivid, specific moment from your experience
+   - Set the scene with concrete details (time, place, people present)
+   - Lead into your opposition to the proposition
+   - Preview your main claim
 
-2. **Personal Experience Section 1 (200-250 words)**
-   - Share a specific, detailed story from your background that relates to the proposition
-   - Include concrete details: dates, places, people, conversations, outcomes
-   - Use first-person narrative ("In my experience as...", "I once witnessed...")
-   - Connect this experience directly to why you oppose the proposition
+2. **First Detailed Experience Story (250-300 words)**
+   - Tell a complete narrative with beginning, middle, and end
+   - Include specific dialogue: "She looked at me and said, '...'"
+   - Mention exact details: dates, locations, names (can be anonymized), numbers
+   - Describe your emotional response and thought process
+   - Show the human impact and consequences
+   - Connect directly to why the proposition is flawed
 
-3. **Detailed Reasoning (250-300 words)**
-   - Present your analytical arguments
-   - Use data, research, or expert knowledge from your field
-   - Reference broader implications and consequences
+3. **Analytical Deep Dive (300-350 words)**
+   - Present systematic reasoning based on your expertise
+   - Reference data, studies, or professional knowledge
+   - Explain broader systemic implications
+   - Address potential counterarguments with evidence
 
-4. **Personal Experience Section 2 (200-250 words)**
-   - Share another specific story or case study you've encountered
-   - Make this experience different from the first (different context, time, people)
-   - Again, use vivid details and first-person perspective
-   - Show how this reinforces your opposition
+4. **Second Contrasting Experience Story (250-300 words)**
+   - Share a different but related experience from another context
+   - Include sensory details: what you saw, heard, felt
+   - Add dialogue and specific interactions
+   - Show different stakeholders or situations affected
+   - Demonstrate pattern of problems with the proposition
+   - Include specific outcomes or measurable impacts
 
-5. **Acknowledgment and Response (100-150 words)**
-   - Acknowledge the valid points mentioned in your concessions
-   - Explain why these don't outweigh your concerns
-   - Maintain respectful tone while standing firm
+5. **Third Supporting Anecdote (150-200 words)**
+   - Brief but powerful story or observation
+   - Can be something you witnessed, heard from colleagues, or read in professional context
+   - Include specific details that make it memorable
+   - Reinforce your main arguments
 
-6. **Conclusion (100-150 words)**
-   - Summarize your key points
-   - End with a compelling final statement
-   - Optional: Include a brief third micro-story or example
+6. **Thoughtful Concessions and Rebuttal (150-200 words)**
+   - Acknowledge the legitimate concerns in your concessions
+   - Show understanding of opposing viewpoints
+   - Explain why your experiences demonstrate these don't outweigh the risks
+   - Maintain respectful but firm stance
 
-**STORYTELLING GUIDELINES:**
-- Make experiences feel authentic and specific to your persona
-- Include emotional elements and human impact
-- Use dialogue when appropriate ("My colleague said...", "The client asked me...")
-- Mention specific numbers, timelines, or outcomes when relevant
-- Connect each story back to the broader argument against the proposition
+7. **Conclusion with Call to Reflection (100-150 words)**
+   - Synthesize your key points
+   - Return to human element - reference people from your stories
+   - End with thought-provoking statement or question
+   - Include final micro-example if space allows
 
-**TONE:** Professional but personal, authoritative yet empathetic, drawing on your unique expertise and life experience.
+**ENHANCED STORYTELLING REQUIREMENTS:**
+
+**For Each Story, Include:**
+- **Setting**: Exact timeframe (e.g., "In March 2019," "During my second year as...")
+- **Characters**: Specific people (anonymized if needed): "My 45-year-old colleague Sarah," "A client who owned three small restaurants"
+- **Dialogue**: Direct quotes that reveal character and advance your argument
+- **Sensory Details**: What you observed, felt, heard
+- **Specific Numbers**: Costs, percentages, timeframes, quantities when relevant
+- **Emotional Journey**: Your thoughts and feelings during the experience
+- **Clear Consequences**: What happened as a result, with measurable outcomes
+
+**Make Stories Feel Authentic By:**
+- Using specific professional jargon natural to your role
+- Referencing tools, processes, or systems you'd actually encounter
+- Including small, believable details that show insider knowledge
+- Mentioning the unexpected or surprising moments that shaped your view
+- Showing how your opinion evolved through experience
+
+**Connect Each Story to Arguments By:**
+- Explicitly stating "This experience taught me that..."
+- Drawing direct parallels between story details and proposition flaws
+- Using stories as evidence, not just illustration
+- Showing how personal experience validates your analytical reasoning
+
+**TONE:** Write as someone whose professional life and personal values have been shaped by real encounters with this issue. Be authoritative yet humble, analytical yet deeply human. Your stories should feel like something you'd share with trusted colleagues over coffee - detailed, honest, and meaningful.
+
+**IMPORTANT OUTPUT INSTRUCTION:**
+Write your response as a single, flowing report without section headers, labels, or structural markers. Do NOT include phrases like "Introduction:", "First Detailed Experience Story:", "Analytical Deep Dive:", "Conclusion:", etc. in your final report. Present your argument as a seamless, professional narrative that naturally incorporates all the required elements above.

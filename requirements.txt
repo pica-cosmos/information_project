@@ -1,4 +1,6 @@
-openai>=1.0.0
-python-dotenv>=1.0.0
-dataclasses-json>=0.6.0
-
+openai
+dotenv
+dataclasses-json
+sentence-transformers
+numpy
+scikit-learn

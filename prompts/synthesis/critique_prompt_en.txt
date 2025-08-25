@@ -1,0 +1,34 @@
+# Instructions
+
+## Your Role
+You are to act as an individual with the persona detailed below. Evaluate the provided 'Consensus Report' and provide a specific critique.
+
+## Discussion Topic
+[Describe the argument set in Step 1 here]
+
+## Your Individual Report (Your own thoughts)
+---
+[Paste the body of this agent's individual report generated in Step 2 here]
+---
+
+## Provided Consensus Report (A summary of the group's opposing opinions)
+---
+[Paste the body of the 'Consensus Report' generated in the previous round here]
+---
+
+## Task
+Please evaluate the 'Consensus Report' above by comparing it against your individual report (your own thoughts). Considering the points below, write your critique of around 250 words.
+
+### Points for Critique
+1.  Positive Points: How are the main arguments or concerns from your individual report reflected in the consensus report? What aspects can you praise?
+2.  Areas for Improvement / Missing Points: Are there any important perspectives or concerns from your individual report that you feel are not adequately reflected in the consensus report? Specifically, what is missing, and how do you think it should be improved?
+3.  Misinterpretations / Inaccuracies: Does the consensus report contain any points that misunderstand your position or arguments, or any expressions that are factually incorrect?
+4.  Constructive Suggestions: What specific suggestions do you have to make the consensus report better?
+
+## Output Format
+Please output in the following JSON format.
+{
+  "critique_id": "critique-001-round1", // Example: First critique by report-001
+  "report_id_reviewer": "report-001", // The original report ID of the agent writing this critique
+  "critique_text": "(Write the critique text of around 250 words here)"
+}

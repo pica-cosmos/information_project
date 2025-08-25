@@ -39,7 +39,7 @@ class MultiAgentOutputManager:
         }
         
         # Format each agent's report with minimal information
-        for agent_result in result["agent_arguments"]:
+        for i, agent_result in enumerate(result["agent_arguments"], 1):
             persona = agent_result["persona"]
             
             if agent_result.get("argument"):
@@ -47,6 +47,7 @@ class MultiAgentOutputManager:
                 
                 # Create minimal report with only required fields
                 report = {
+                    "persona_id": i,
                     "persona_info": {
                         "description": persona.get("description", ""),
                         "original_claim": persona.get("claim", "")
@@ -59,6 +60,7 @@ class MultiAgentOutputManager:
             else:
                 # Handle failed generation with minimal info
                 report = {
+                    "persona_id": i,
                     "persona_info": {
                         "description": persona.get("description", ""),
                         "original_claim": persona.get("claim", "")

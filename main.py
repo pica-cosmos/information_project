@@ -15,6 +15,10 @@ from prompt_manager import PromptManager
 from argument_generator import ArgumentGenerator
 from multi_agent_generator import MultiAgentArgumentGenerator
 from output_manager import MultiAgentOutputManager
+from synthesis_manager import SynthesisManager
+from evaluation_manager import EvaluationManager
+from dual_run_manager import DualRunManager
+from dual_evaluation_manager import DualEvaluationManager
 from data_models import ArgumentGenerationException
 
 
@@ -30,6 +34,85 @@ def setup_logging():
     )
     
     return logging.getLogger('americano')
+
+
+def _execute_dual_run_mode(proposition: str, num_agents: int, verbose: bool, 
+                          run_evaluation: bool, llm_service, prompt_manager) -> dict:
+    """
+    Execute dual run mode for diversity evaluation.
+    
+    Args:
+        proposition: The proposition to refute
+        num_agents: Number of AI agents to use
+        verbose: Whether to print detailed output
+        run_evaluation: Whether to run evaluation
+        llm_service: LLM service instance
+        prompt_manager: Prompt manager instance
+        
+    Returns:
+        Dictionary containing dual run results
+    """
+    logger = logging.getLogger('americano')
+    
+    if verbose:
+        print(f"=== DUAL RUN MODE FOR DIVERSITY EVALUATION ===")
+        print(f"Proposition: {proposition}")
+        print(f"Number of agents: {num_agents}")
+        print("Running the complete process twice...")
+        print("=" * 70)
+    
+    # Create dual run manager
+    dual_run_manager = DualRunManager(llm_service, prompt_manager)
+    
+    # Execute dual runs
+    first_run, second_run = dual_run_manager.execute_dual_runs(proposition, num_agents)
+    
+    if verbose:
+        print(f"\nFirst run completed in {first_run['execution_time']:.2f} seconds")
+        print(f"Second run completed in {second_run['execution_time']:.2f} seconds")
+        print(f"Total execution time: {first_run['execution_time'] + second_run['execution_time']:.2f} seconds")
+    
+    # Save dual run results
+    first_path, second_path = dual_run_manager.save_dual_results(first_run, second_run, proposition)
+    
+    if verbose:
+        print(f"\nDual run results saved:")
+        print(f"First run: {first_path}")
+        print(f"Second run: {second_path}")
+    
+    # Run evaluation if requested
+    if run_evaluation:
+        if verbose:
+            print(f"\n=== DUAL RUN EVALUATION ===")
+            print("Calculating diversity between runs and averaging other metrics...")
+        
+        try:
+            dual_evaluation_manager = DualEvaluationManager()
+            evaluation_path = dual_evaluation_manager.evaluate_and_save(
+                first_run, second_run, proposition, "dual_evaluation.json"
+            )
+            if verbose:
+                print(f"Dual evaluation completed and saved to: {evaluation_path}")
+        except Exception as e:
+            if verbose:
+                print(f"Dual evaluation failed: {e}")
+            logger.warning(f"Dual evaluation process failed: {e}")
+    
+    # Return summary of dual run results
+    return {
+        "mode": "dual_run",
+        "proposition": proposition,
+        "num_agents": num_agents,
+        "dual_run_summary": {
+            "first_run_execution_time": first_run["execution_time"],
+            "second_run_execution_time": second_run["execution_time"],
+            "total_execution_time": first_run["execution_time"] + second_run["execution_time"],
+            "average_execution_time": (first_run["execution_time"] + second_run["execution_time"]) / 2,
+            "first_run_file": str(first_path),
+            "second_run_file": str(second_path)
+        },
+        "evaluation_completed": run_evaluation
+    }
 
 
 def create_services():
@@ -71,7 +154,8 @@ def create_services():
 
 
 def generate_multi_agent_arguments(proposition: str, num_agents: int = 5, output_file: str = None,
-                                  verbose: bool = False, auto_save: bool = False, save_summary: bool = False) -> dict:
+                                  verbose: bool = False, auto_save: bool = False, save_summary: bool = False,
+                                  run_synthesis: bool = True, run_evaluation: bool = True, dual_run: bool = False) -> dict:
     """
     Generate counterarguments using multiple AI agents with different personas.
     
@@ -82,6 +166,9 @@ def generate_multi_agent_arguments(proposition: str, num_agents: int = 5, output
         verbose: Whether to print detailed output
         auto_save: Whether to automatically save to timestamped JSON file
         save_summary: Whether to save a human-readable summary report
+        run_synthesis: Whether to run synthesis process after generation
+        run_evaluation: Whether to run evaluation of synthesis results
+        dual_run: Whether to run the process twice for diversity evaluation
         
     Returns:
         Dictionary containing the generation result
@@ -91,6 +178,11 @@ def generate_multi_agent_arguments(proposition: str, num_agents: int = 5, output
     try:
         # Create services
         llm_service, prompt_manager, _ = create_services()
+        
+        # Handle dual run mode
+        if dual_run:
+            return _execute_dual_run_mode(proposition, num_agents, verbose, run_evaluation, 
+                                        llm_service, prompt_manager)
         
         # Create multi-agent generator
         generation_config = Config.get_generation_config()
@@ -137,35 +229,65 @@ def generate_multi_agent_arguments(proposition: str, num_agents: int = 5, output
         
         # Save outputs
         output_manager = MultiAgentOutputManager()
+        formatted_result = output_manager.format_multi_agent_result(result)
         
-        if output_file or auto_save:
-            # Format the result
-            formatted_result = output_manager.format_multi_agent_result(result)
-            
-            # Determine output filename - use "result.json" as default if save_summary is requested
-            if save_summary and not output_file and not auto_save:
-                output_file = "result.json"
-            
-            # Save the result
-            if output_file == "result.json" or (save_summary and not auto_save):
-                output_path = Path("result.json")
-                with open(output_path, 'w', encoding='utf-8') as f:
-                    json.dump(formatted_result, f, indent=2, ensure_ascii=False)
-                if verbose:
-                    print(f"\nJSON result saved to: {output_path}")
-            else:
-                saved_path = output_manager.save_to_json(result, output_file, auto_save)
-                if verbose:
-                    print(f"\nJSON result saved to: {saved_path}")
-        elif save_summary:
-            # If only summary is requested without other output options, save to result.json
-            formatted_result = output_manager.format_multi_agent_result(result)
-            
-            output_path = Path("result.json")
-            with open(output_path, 'w', encoding='utf-8') as f:
-                json.dump(formatted_result, f, indent=2, ensure_ascii=False)
+        # Always save result_generation.json to results directory
+        results_dir = Path("results")
+        results_dir.mkdir(exist_ok=True)
+        generation_output_path = results_dir / "result_generation.json"
+        
+        with open(generation_output_path, 'w', encoding='utf-8') as f:
+            json.dump(formatted_result, f, indent=2, ensure_ascii=False)
+        
+        if verbose:
+            print(f"\nJSON result saved to: {generation_output_path}")
+        
+        # Save additional output if specified
+        if output_file and output_file != "result.json":
+            saved_path = output_manager.save_to_json(result, output_file, auto_save)
             if verbose:
-                print(f"\nResult saved to: {output_path}")
+                print(f"Additional result saved to: {saved_path}")
+        elif auto_save:
+            saved_path = output_manager.save_to_json(result, None, auto_save)
+            if verbose:
+                print(f"Auto-saved result to: {saved_path}")
+        
+        # Run synthesis process if requested
+        if run_synthesis:
+            if verbose:
+                print(f"\n=== STARTING SYNTHESIS PROCESS ===")
+                print("Step 1: Generating initial synthesis report...")
+            
+            synthesis_manager = SynthesisManager(llm_service, prompt_manager)
+            synthesis_result = synthesis_manager.synthesize_reports(result)
+            
+            if verbose:
+                print("Step 2: Generating critiques from each persona...")
+                print("Step 3: Generating final revised synthesis...")
+                print("Synthesis process completed")
+            
+            # Save synthesis result
+            synthesis_path = synthesis_manager.save_synthesis_result(synthesis_result)
+            if verbose:
+                print(f"Synthesis result saved to: {synthesis_path}")
+            
+            # Run evaluation if requested
+            if run_evaluation:
+                if verbose:
+                    print(f"\n=== STARTING EVALUATION PROCESS ===")
+                    print("Evaluating synthesis results and individual arguments...")
+                
+                try:
+                    evaluation_manager = EvaluationManager()
+                    measurements_path = evaluation_manager.evaluate_and_save(
+                        synthesis_result, result
+                    )
+                    if verbose:
+                        print(f"Evaluation completed and saved to: {measurements_path}")
+                except Exception as e:
+                    if verbose:
+                        print(f"Evaluation failed: {e}")
+                    logger.warning(f"Evaluation process failed: {e}")
         
         # Return formatted result for API compatibility
         return output_manager.format_multi_agent_result(result)
@@ -301,7 +423,7 @@ def interactive_mode():
                 continue
             
             print("\nGenerating counterarguments with multiple AI agents...")
-            result = generate_multi_agent_arguments(proposition, num_agents=5, verbose=True, auto_save=False, save_summary=True)
+            result = generate_multi_agent_arguments(proposition, num_agents=5, verbose=True, auto_save=False, save_summary=True, run_synthesis=True, run_evaluation=True)
             
             if "error" in result:
                 print(f"Generation failed: {result['error']}")
@@ -331,6 +453,9 @@ Examples:
   python main.py --multi-agent --proposition "Voting should be mandatory"
   python main.py -m --proposition "Social media should be regulated" --save-summary
   python main.py -m -n 3 --proposition "Remote work is better" --auto-save
+  python main.py -m --proposition "AI should be regulated" --no-synthesis
+  python main.py -m --proposition "Climate change is urgent" --no-evaluation
+  python main.py -m --proposition "Social media harms society" --dual-run
   
   # Interactive mode
   python main.py --interactive
@@ -399,6 +524,24 @@ Examples:
         help="Save a human-readable summary report in addition to JSON"
     )
     
+    parser.add_argument(
+        "--no-synthesis",
+        action="store_true",
+        help="Skip synthesis process and only generate individual agent reports"
+    )
+    
+    parser.add_argument(
+        "--no-evaluation",
+        action="store_true",
+        help="Skip evaluation process of synthesis results"
+    )
+    
+    parser.add_argument(
+        "--dual-run",
+        action="store_true", 
+        help="Run the complete process twice for diversity evaluation between runs"
+    )
+    
     args = parser.parse_args()
     
     # Set up logging
@@ -441,7 +584,10 @@ Examples:
                 output_file=args.output,
                 verbose=args.verbose or not args.output,
                 auto_save=args.auto_save,
-                save_summary=args.save_summary
+                save_summary=args.save_summary,
+                run_synthesis=not args.no_synthesis,
+                run_evaluation=not args.no_evaluation,
+                dual_run=args.dual_run
             )
         else:
             # Single agent mode (original functionality)
